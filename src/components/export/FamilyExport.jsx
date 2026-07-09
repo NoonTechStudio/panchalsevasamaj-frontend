@@ -433,10 +433,13 @@ const handlePrint = (formData) => {
           <h4>Correspondence Details</h4>
           <table>
             <tr><td><strong>Branch/Area:</strong></td><td>${formData.correspondenceAddress.branch || "N/A"}</td></tr>
+            <tr><td><strong>Village:</strong></td><td>${formData.correspondenceAddress.village || "N/A"}</td></tr>
+            <tr><td><strong>Taluka:</strong></td><td>${formData.correspondenceAddress.taluka || "N/A"}</td></tr>
             <tr><td><strong>District:</strong></td><td>${formData.correspondenceAddress.district || "N/A"}</td></tr>
+            <tr><td><strong>Postal Address:</strong></td><td>${formData.correspondenceAddress.postOffice || "N/A"}</td></tr>
             <tr><td><strong>Pincode:</strong></td><td>${formData.correspondenceAddress.pincode || "N/A"}</td></tr>
             <tr><td><strong>Phone:</strong></td><td>${formData.correspondenceAddress.phoneNo || "N/A"}</td></tr>
-            <tr><td><strong>Office Address:</strong></td><td>${formData.headOfFamily.officeAddress || "N/A"}</td></tr>
+            <tr><td><strong>Email:</strong></td><td>${formData.correspondenceAddress.email || "N/A"}</td></tr>
           </table>
         </div>
       </div>
@@ -449,6 +452,7 @@ const handlePrint = (formData) => {
               <th>#</th>
               <th>Name</th>
               <th>Relation</th>
+              <th>Native Place</th>
               <th>Gender</th>
               <th>Date of Birth</th>
               <th>Age</th>
@@ -457,8 +461,6 @@ const handlePrint = (formData) => {
               <th>Occupation</th>
               <th>Blood Group</th>
               <th>Mobile</th>
-              <th>Aadhar</th>
-              <th>PAN</th>
             </tr>
           </thead>
           <tbody>
@@ -469,6 +471,7 @@ const handlePrint = (formData) => {
                 <td style="text-align: center;">${index + 1}</td>
                 <td style="font-weight: 500;">${member.fullName}${member.relation === "Self" ? ' <span style="color: #1e40af; font-size: 10px; margin-left: 5px;">(Head)</span>' : ""}</td>
                 <td>${member.relation}</td>
+                <td>${member.nativePlace || "-"}</td>
                 <td>${member.gender}</td>
                 <td>${formatDateDMY(member.dateOfBirth)}</td>
                 <td style="text-align: center;">${member.age || calculateAge(member.dateOfBirth) || ""}</td>
@@ -477,8 +480,6 @@ const handlePrint = (formData) => {
                 <td>${member.occupation || member.businessActivity || "-"}</td>
                 <td>${member.bloodGroup || "-"}</td>
                 <td>${member.mobileNumber || "-"}</td>
-                <td style="font-size: 11px;">${member.aadharNumber || "-"}</td>
-                <td style="font-size: 11px;">${member.panNumber || "-"}</td>
               </tr>
             `,
               )

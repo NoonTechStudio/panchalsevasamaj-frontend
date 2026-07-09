@@ -164,12 +164,12 @@ const transformFamilyToForm = (family) => {
     correspondenceAddress: {
       branch:
         family.correspondenceAddress?.area || family.homeAddress?.area || "",
-      village: "",
-      postOffice: "", // Initialize Postal Address
-      taluka: "",
+      village: family.correspondenceAddress?.locality || "",
+      postOffice: family.correspondenceAddress?.landmark || "",
+      taluka: family.correspondenceAddress?.state || "",
       district: family.correspondenceAddress?.city || "",
       pincode: family.correspondenceAddress?.pincode || "",
-      phoneNo: "",
+      phoneNo: family.correspondenceAddress?.phone || "",
       email: family.contact?.email || "",
     },
 
@@ -456,10 +456,12 @@ const FamilyForm = ({
         correspondenceAddress: {
           street: formData.headOfFamily.address || "",
           area: formData.correspondenceAddress.branch || "",
+          locality: formData.correspondenceAddress.village || "",
           city: formData.correspondenceAddress.district || "",
-          state: "",
+          state: formData.correspondenceAddress.taluka || "",
           pincode: formData.correspondenceAddress.pincode || "",
           landmark: formData.correspondenceAddress.postOffice || "",
+          phone: formData.correspondenceAddress.phoneNo || "",
         },
 
         // Contact information
