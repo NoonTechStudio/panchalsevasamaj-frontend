@@ -124,9 +124,6 @@ const Dashboard = () => {
       setTotalFamiliesCount(total);
       setTotalPages(Math.max(1, Math.ceil(total / ITEMS_PER_PAGE)));
       setCurrentPage(page);
-
-      const totalMembers = (response.data.families || []).reduce((acc, f) => acc + (f.members?.length || 0), 0);
-      setStats((prev) => ({ ...prev, totalMembers }));
     } catch (error) {
       console.error("Error fetching families:", error);
     } finally {
