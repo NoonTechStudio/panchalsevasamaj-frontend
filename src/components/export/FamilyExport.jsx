@@ -291,100 +291,124 @@ const handlePrint = (formData) => {
     <head>
       <title>Family Details - ${formData.headOfFamily.fullName || "Family"}</title>
       <style>
-        body { 
-          font-family: Arial, sans-serif; 
-          margin: 20px; 
-          line-height: 1.6;
+        body {
+          font-family: Arial, sans-serif;
+          margin: 12px;
+          line-height: 1.4;
+          font-size: 11px;
         }
-        .header { 
-          text-align: center; 
-          margin-bottom: 30px;
-          border-bottom: 2px solid #333;
-          padding-bottom: 15px;
+        .header {
+          text-align: center;
+          margin-bottom: 12px;
+          border-bottom: 2px solid #1e40af;
+          padding-bottom: 10px;
+          background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+          padding: 10px;
+          border-radius: 6px;
+          margin-bottom: 10px;
         }
-        .header h1 { 
-          color: #1e40af; 
+        .header h1 {
+          color: #1e40af;
           margin: 0;
-          font-size: 24px;
+          font-size: 17px;
         }
-        .header h2 { 
-          color: #374151; 
-          margin: 10px 0 0 0;
-          font-size: 18px;
+        .header h2 {
+          color: #374151;
+          margin: 4px 0 0 0;
+          font-size: 13px;
         }
-        .header h3 { 
-          color: #6b7280; 
-          margin: 5px 0 0 0;
-          font-size: 16px;
+        .header h3 {
+          color: #6b7280;
+          margin: 2px 0 0 0;
+          font-size: 11px;
         }
-        .section { 
-          margin-bottom: 25px; 
+        .section {
+          margin-bottom: 12px;
           page-break-inside: avoid;
         }
-        .section-title { 
-          font-size: 18px; 
-          font-weight: bold; 
+        .section-title {
+          font-size: 12px;
+          font-weight: bold;
           color: #1e40af;
-          margin-bottom: 15px;
+          margin-bottom: 8px;
           border-bottom: 1px solid #ddd;
+          padding-bottom: 3px;
+        }
+        .info-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+          margin-bottom: 10px;
+        }
+        .info-card {
+          border: 1px solid #e5e7eb;
+          border-radius: 6px;
+          padding: 10px;
+        }
+        .info-card h4 {
+          margin: 0 0 8px 0;
+          color: #1e40af;
+          font-size: 12px;
+          border-bottom: 1px solid #e5e7eb;
           padding-bottom: 5px;
         }
-        .info-grid { 
-          display: grid; 
-          grid-template-columns: 1fr 1fr; 
-          gap: 20px;
-          margin-bottom: 20px;
+        .info-card table {
+          font-size: 10px;
+          margin: 0;
         }
-        .info-card { 
-          border: 1px solid #e5e7eb; 
-          border-radius: 8px; 
-          padding: 15px;
+        .info-card table td {
+          padding: 3px 5px;
+          border: none;
+          border-bottom: 1px solid #f3f4f6;
+          white-space: normal;
         }
-        .info-card h4 { 
-          margin: 0 0 15px 0; 
-          color: #1e40af; 
-          font-size: 16px;
-          border-bottom: 1px solid #e5e7eb; 
-          padding-bottom: 8px;
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin: 10px 0;
+          font-size: 9px;
         }
-        table { 
-          width: 100%; 
-          border-collapse: collapse; 
-          margin: 15px 0;
-          font-size: 12px;
-        }
-        th, td { 
-          border: 1px solid #d1d5db; 
-          padding: 8px; 
+        th, td {
+          border: 1px solid #d1d5db;
+          padding: 4px 5px;
           text-align: left;
+          white-space: nowrap;
         }
-        th { 
-          background-color: #f3f4f6; 
+        th {
+          background-color: #1e40af;
+          color: #ffffff;
           font-weight: bold;
-          color: #374151;
+          font-size: 8.5px;
+          text-transform: uppercase;
+          letter-spacing: 0.3px;
         }
-        tr:nth-child(even) { 
-          background-color: #f9fafb;
+        tr:nth-child(even) {
+          background-color: #f0f4ff;
         }
-        .highlight { 
-          background-color: #f8fafc; 
-          padding: 15px; 
-          border-radius: 8px;
-          margin-bottom: 20px;
+        tr:nth-child(odd) {
+          background-color: #ffffff;
         }
-        .footer { 
-          text-align: center; 
-          color: #6b7280; 
-          font-size: 12px; 
-          margin-top: 30px; 
-          padding-top: 15px; 
+        .highlight {
+          background-color: #eff6ff;
+          padding: 8px 12px;
+          border-radius: 6px;
+          margin-bottom: 10px;
+          border: 1px solid #bfdbfe;
+        }
+        .footer {
+          text-align: center;
+          color: #6b7280;
+          font-size: 9px;
+          margin-top: 12px;
+          padding-top: 8px;
           border-top: 1px solid #e5e7eb;
         }
         @media print {
-          body { margin: 0; padding: 10px; }
+          body { margin: 5mm; padding: 0; font-size: 8.5px; }
           .no-print { display: none; }
           .section { page-break-inside: avoid; }
-          table { page-break-inside: avoid; }
+          table { page-break-inside: auto; font-size: 8px; }
+          tr { page-break-inside: avoid; }
         }
       </style>
     </head>
@@ -398,20 +422,15 @@ const handlePrint = (formData) => {
       <div class="highlight">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <div>
-            <strong style="font-size: 16px; color: #1e40af;">
+            <strong style="font-size: 13px; color: #1e40af;">
               Family ID: ${formData.headOfFamily.srNo || formData.formSrNo || "N/A"}
             </strong>
-            <div style="color: #6b7280; font-size: 14px; margin-top: 5px;">
+            <div style="color: #6b7280; font-size: 10px; margin-top: 2px;">
               Generated on: ${new Date().toLocaleDateString("en-IN")}
             </div>
           </div>
-          <div style="text-align: right;">
-            <div style="font-size: 14px; color: #374151;">
-              <strong>Status:</strong> ${formData.isActive ? "Active" : "Inactive"}
-            </div>
-            <div style="font-size: 14px; color: #374151; margin-top: 5px;">
-              <strong>Family Type:</strong> Nuclear
-            </div>
+          <div style="text-align: right; font-size: 10px; color: #374151;">
+            <div><strong>Status:</strong> Active &nbsp;|&nbsp; <strong>Type:</strong> Nuclear</div>
           </div>
         </div>
       </div>
@@ -445,7 +464,7 @@ const handlePrint = (formData) => {
       </div>
 
       <div class="section">
-        <h4 class="section-title">Family Members Details (${formData.familyMembers.length} Members)</h4>
+        <h4 class="section-title">Family Members Details &nbsp;(${formData.familyMembers.length} Members)</h4>
         <table>
           <thead>
             <tr>

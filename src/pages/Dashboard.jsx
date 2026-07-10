@@ -60,6 +60,10 @@ const Dashboard = () => {
   const [isViewMode, setIsViewMode] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalFamiliesCount, setTotalFamiliesCount] = useState(0);
+  const ITEMS_PER_PAGE = 10;
 
   const [selectedDeceased, setSelectedDeceased] = useState(null);
   const [isEditingDeceased, setIsEditingDeceased] = useState(false);
@@ -106,27 +110,23 @@ const Dashboard = () => {
     fetchDeceasedRecords();
   }, []);
 
-  const fetchFamilies = async () => {
+  const fetchFamilies = async (page = currentPage) => {
     try {
       setLoading(true);
       const response = await familiesAPI.getAll({
-        page: 1,
-        limit: 10,
+        page,
+        limit: ITEMS_PER_PAGE,
         search: searchTerm,
       });
 
-      // Now families should have members included
       setFamilies(response.data.families || []);
+      const total = response.data.totalFamilies || 0;
+      setTotalFamiliesCount(total);
+      setTotalPages(Math.max(1, Math.ceil(total / ITEMS_PER_PAGE)));
+      setCurrentPage(page);
 
-      // Update stats if needed
-      const totalMembers = response.data.families.reduce((total, family) => {
-        return total + (family.members?.length || 0);
-      }, 0);
-
-      setStats((prev) => ({
-        ...prev,
-        totalMembers: totalMembers,
-      }));
+      const totalMembers = (response.data.families || []).reduce((acc, f) => acc + (f.members?.length || 0), 0);
+      setStats((prev) => ({ ...prev, totalMembers }));
     } catch (error) {
       console.error("Error fetching families:", error);
     } finally {
@@ -158,7 +158,7 @@ const Dashboard = () => {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    fetchFamilies();
+    fetchFamilies(1);
   };
 
   const handleDeleteFamily = (family) => {
@@ -196,9 +196,8 @@ const Dashboard = () => {
     const value = e.target.value;
     setSearchTerm(value);
 
-    // If search term is cleared, fetch all families immediately
     if (value === "") {
-      fetchFamilies();
+      fetchFamilies(1);
     }
   };
 
@@ -263,21 +262,29 @@ const Dashboard = () => {
     }
   };
 
-  // Handle view family
-  const handleViewFamily = (family) => {
-    console.log("Viewing family:", family);
-    debugFamilyData(family);
-    setSelectedFamily(family);
+  // Handle view family — fetch full data to ensure all nested fields (locality, etc.) are loaded
+  const handleViewFamily = async (family) => {
+    try {
+      const response = await familiesAPI.getById(family._id);
+      const fullFamily = response.data.family || response.data || family;
+      setSelectedFamily(fullFamily);
+    } catch {
+      setSelectedFamily(family);
+    }
     setIsEditing(false);
     setIsViewMode(true);
     setShowFamilyForm(true);
   };
 
-  // Handle edit family
-  const handleEditFamily = (family) => {
-    console.log("Editing family:", family);
-    debugFamilyData(family);
-    setSelectedFamily(family);
+  // Handle edit family — fetch full data to ensure all nested fields (locality, etc.) are loaded
+  const handleEditFamily = async (family) => {
+    try {
+      const response = await familiesAPI.getById(family._id);
+      const fullFamily = response.data.family || response.data || family;
+      setSelectedFamily(fullFamily);
+    } catch {
+      setSelectedFamily(family);
+    }
     setIsEditing(true);
     setIsViewMode(false);
     setShowFamilyForm(true);
@@ -893,58 +900,48 @@ const Dashboard = () => {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-white divide-y-2 divide-gray-200">
                   {families.length > 0 ? (
-                    families.map((family) => (
+                    families.map((family, idx) => (
                       <tr
                         key={family._id}
-                        className="hover:bg-blue-50 transition-colors duration-200"
+                        className={`hover:bg-blue-50 transition-colors duration-150 border-b border-gray-300 ${idx % 2 === 0 ? "bg-white" : "bg-gray-50"}`}
                       >
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td className="px-6 py-3 whitespace-nowrap">
                           <div className="text-sm font-bold text-gray-900">
                             {family.formFiller?.memberNo ||
                               family.serialNumber ||
                               "N/A"}
                           </div>
-                          <div className="text-sm text-gray-500">
-                            Family ID:{" "}
+                          <div className="text-xs text-gray-500">
                             {family.familyId ||
                               `FAM-${String(family.serialNumber).padStart(3, "0")}`}
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center">
-                            <div className="flex-shrink-0 h-10 w-10">
-                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center shadow-md">
-                                <Users className="h-5 w-5 text-blue-600" />
-                              </div>
-                            </div>
-                            <div className="ml-4">
-                              <div className="text-sm font-bold text-gray-900">
-                                {family.headOfFamily?.fullName || "N/A"}
-                              </div>
-                              <div className="text-sm text-gray-500">
-                                {tv(family.headOfFamily?.occupation) || ""}
-                              </div>
-                            </div>
+                        <td className="px-6 py-3 whitespace-nowrap">
+                          <div className="text-sm font-bold text-gray-900">
+                            {family.headOfFamily?.fullName || "N/A"}
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            {tv(family.headOfFamily?.occupation) || ""}
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td className="px-6 py-3 whitespace-nowrap">
                           <div className="text-sm font-medium text-gray-900">
                             {family.contact?.mobile || "N/A"}
                           </div>
-                          <div className="text-sm text-gray-500">
+                          <div className="text-xs text-gray-500">
                             {family.contact?.email || ""}
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span className="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-gradient-to-r from-green-100 to-green-200 text-green-800 border border-green-300">
+                        <td className="px-6 py-3 whitespace-nowrap">
+                          <span className="px-2 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 border border-green-300">
                             {family.correspondenceAddress?.area ||
                               family.homeAddress?.area ||
                               "N/A"}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-700">
+                        <td className="px-6 py-3 whitespace-nowrap text-xs font-medium text-gray-700">
                           {new Date(family.createdAt).toLocaleDateString(
                             "en-IN",
                             {
@@ -954,7 +951,7 @@ const Dashboard = () => {
                             },
                           )}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <td className="px-6 py-3 whitespace-nowrap text-sm font-medium">
                           <div className="flex space-x-2">
                             <button
                               onClick={() => handleViewFamily(family)}
@@ -1014,6 +1011,67 @@ const Dashboard = () => {
             </div>
           )}
         </div>
+
+        {/* Pagination */}
+        {!loading && totalPages > 1 && (
+          <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between bg-gray-50 rounded-b-xl">
+            <div className="text-sm text-gray-600">
+              Showing page <span className="font-semibold">{currentPage}</span> of <span className="font-semibold">{totalPages}</span>
+              <span className="ml-2 text-gray-400">({totalFamiliesCount} families total)</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => fetchFamilies(1)}
+                disabled={currentPage === 1}
+                className="px-2 py-1 text-xs rounded border border-gray-300 text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                «
+              </button>
+              <button
+                onClick={() => fetchFamilies(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="px-3 py-1 text-xs rounded border border-gray-300 text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Prev
+              </button>
+              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                let page;
+                if (totalPages <= 5) {
+                  page = i + 1;
+                } else if (currentPage <= 3) {
+                  page = i + 1;
+                } else if (currentPage >= totalPages - 2) {
+                  page = totalPages - 4 + i;
+                } else {
+                  page = currentPage - 2 + i;
+                }
+                return (
+                  <button
+                    key={page}
+                    onClick={() => fetchFamilies(page)}
+                    className={`px-3 py-1 text-xs rounded border ${currentPage === page ? "bg-blue-600 text-white border-blue-600 font-bold" : "border-gray-300 text-gray-600 hover:bg-gray-100"}`}
+                  >
+                    {page}
+                  </button>
+                );
+              })}
+              <button
+                onClick={() => fetchFamilies(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="px-3 py-1 text-xs rounded border border-gray-300 text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Next
+              </button>
+              <button
+                onClick={() => fetchFamilies(totalPages)}
+                disabled={currentPage === totalPages}
+                className="px-2 py-1 text-xs rounded border border-gray-300 text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                »
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Deceased Records Table */}
