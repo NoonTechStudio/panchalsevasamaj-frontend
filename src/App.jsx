@@ -66,9 +66,18 @@ function AppContent() {
             }
           />
 
+          <Route
+            path="/export"
+            element={
+              <ProtectedRoute>
+                <ExportPage />
+              </ProtectedRoute>
+            }
+          />
+
           {/* Redirect root to login */}
           <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/export" element={<ExportPage />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </AuthProvider>
     </Router>

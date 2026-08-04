@@ -56,6 +56,7 @@ const exportToExcel = (formData, familyData) => {
     ["Pincode:", formData.headOfFamily.pincode || "N/A"],
     ["Phone:", formData.headOfFamily.phoneNo || "N/A"],
     ["Mobile:", formData.headOfFamily.mobileNo || "N/A"],
+    ["Office Phone:", formData.headOfFamily.officePhoneNo || "N/A"],
     ["Email:", formData.correspondenceAddress.email || "N/A"],
     ["Aadhar:", formData.headOfFamily.aadharNumber || "N/A"],
     ["PAN:", formData.headOfFamily.panNumber || "N/A"],
@@ -213,6 +214,7 @@ const exportToExcel = (formData, familyData) => {
     ["Pincode:", formData.headOfFamily.pincode || "N/A"],
     ["Phone No.:", formData.headOfFamily.phoneNo || "N/A"],
     ["Mobile No.:", formData.headOfFamily.mobileNo || "N/A"],
+    ["Office Phone No.:", formData.headOfFamily.officePhoneNo || "N/A"],
     ["Office Address:", formData.headOfFamily.officeAddress || "N/A"],
     [""],
     ["ADDRESS FOR CORRESPONDENCE"],
@@ -444,6 +446,7 @@ const handlePrint = (formData) => {
             <tr><td><strong>City:</strong></td><td>${formData.headOfFamily.city || "N/A"}</td></tr>
             <tr><td><strong>Pincode:</strong></td><td>${formData.headOfFamily.pincode || "N/A"}</td></tr>
             <tr><td><strong>Mobile:</strong></td><td>${formData.headOfFamily.mobileNo || "N/A"}</td></tr>
+            <tr><td><strong>Office Phone:</strong></td><td>${formData.headOfFamily.officePhoneNo || "N/A"}</td></tr>
             <tr><td><strong>Email:</strong></td><td>${formData.correspondenceAddress.email || "N/A"}</td></tr>
           </table>
         </div>

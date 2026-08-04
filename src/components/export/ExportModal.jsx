@@ -8,6 +8,8 @@ const ExportModal = ({
   onExport,
   families = [],
   deceasedRecords = [],
+  familyCount = null,
+  deceasedCount = null,
   loading = false,
 }) => {
   const [exportType, setExportType] = useState("families");
@@ -32,30 +34,20 @@ const ExportModal = ({
     onExport(exportType, filters, fileName);
   };
 
+  // The form's "Branch" field is stored as correspondenceAddress.area
+  // (mirrored on homeAddress.area), so read it from there.
   const getUniqueAreas = () => {
     const areas = new Set();
     families.forEach((family) => {
-      // Get area from correspondenceAddress.branch (which is the Branch field in the form)
-      if (family.correspondenceAddress?.branch) {
-        areas.add(family.correspondenceAddress.branch);
-      }
-      // Fallback to homeAddress area if branch is not available
-      if (family.homeAddress?.area && !family.correspondenceAddress?.branch) {
-        areas.add(family.homeAddress.area);
-      }
+      const area =
+        family.correspondenceAddress?.area || family.homeAddress?.area;
+      if (area) areas.add(area);
     });
     return Array.from(areas).sort();
   };
 
-  const getUniqueCities = () => {
-    const cities = new Set();
-    families.forEach((family) => {
-      if (family.correspondenceAddress?.city)
-        cities.add(family.correspondenceAddress.city);
-      if (family.homeAddress?.city) cities.add(family.homeAddress.city);
-    });
-    return Array.from(cities).sort();
-  };
+  const totalFamilies = familyCount ?? families.length;
+  const totalDeceased = deceasedCount ?? deceasedRecords.length;
 
   return (
     <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
@@ -92,7 +84,7 @@ const ExportModal = ({
                 <Users className="h-5 w-5 mr-2" />
                 <span>Families</span>
                 <span className="ml-2 bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-1 rounded">
-                  {families.length}
+                  {totalFamilies}
                 </span>
               </button>
               <button
@@ -107,7 +99,7 @@ const ExportModal = ({
                 <Heart className="h-5 w-5 mr-2" />
                 <span>Deceased</span>
                 <span className="ml-2 bg-red-100 text-red-800 text-xs font-semibold px-2 py-1 rounded">
-                  {deceasedRecords.length}
+                  {totalDeceased}
                 </span>
               </button>
             </div>

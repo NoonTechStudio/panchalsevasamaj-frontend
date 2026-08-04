@@ -43,6 +43,8 @@ const Dashboard = () => {
   const [deleteConfirmFamily, setDeleteConfirmFamily] = useState(null);
   const [deletingFamily, setDeletingFamily] = useState(false);
   const [families, setFamilies] = useState([]);
+  // Full list (not just the current page) — used for the export filter options.
+  const [allFamilies, setAllFamilies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deceasedRecords, setDeceasedRecords] = useState([]);
   const [deceasedLoading, setDeceasedLoading] = useState(true);
@@ -73,8 +75,9 @@ const Dashboard = () => {
   const fetchStats = async () => {
     try {
       // Fetch families
-      const familiesResponse = await familiesAPI.getAll({ limit: 1000 });
-      const families = familiesResponse.data.families;
+      const familiesResponse = await familiesAPI.getAll({ limit: 10000 });
+      const families = familiesResponse.data.families || [];
+      setAllFamilies(families);
       const deceasedResponse = await deceasedAPI.getAll({ limit: 1 });
 
       // Calculate areas - FIXED: Use correspondenceAddress area first
@@ -369,8 +372,10 @@ const Dashboard = () => {
         isOpen={showExportModal}
         onClose={() => setShowExportModal(false)}
         onExport={handleExportData}
-        families={families}
+        families={allFamilies.length ? allFamilies : families}
         deceasedRecords={deceasedRecords}
+        familyCount={allFamilies.length || families.length}
+        deceasedCount={stats.deceased || deceasedRecords.length}
         loading={exporting}
       />
 

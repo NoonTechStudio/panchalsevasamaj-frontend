@@ -152,7 +152,7 @@ const transformFamilyToForm = (family) => {
       phoneNo: family.contact?.emergencyContact || "",
       mobileNo: family.contact?.mobile || headMember.mobileNumber || "",
       officeAddress: family.headOfFamily?.officeAddress?.street || "",
-      officePhoneNo: "",
+      officePhoneNo: family.contact?.officePhone || "",
       officeMobileNo: family.contact?.alternateMobile || "",
       aadharNumber:
         headMember.aadharNumber || family.headOfFamily?.aadharNumber || "",
@@ -328,26 +328,17 @@ const FamilyForm = ({
   };
 
   const handleMemberChange = (index, field, value) => {
-    const updatedMembers = [...formData.familyMembers];
-    updatedMembers[index][field] = value;
-
-    if (field === "dateOfBirth" && value) {
-      const birthDate = new Date(value);
-      const today = new Date();
-      let age = today.getFullYear() - birthDate.getFullYear();
-      const monthDiff = today.getMonth() - birthDate.getMonth();
-      if (
-        monthDiff < 0 ||
-        (monthDiff === 0 && today.getDate() < birthDate.getDate())
-      ) {
-        age--;
-      }
-      updatedMembers[index].age = age.toString();
-    }
-
     setFormData((prev) => ({
       ...prev,
-      familyMembers: updatedMembers,
+      familyMembers: prev.familyMembers.map((member, i) => {
+        if (i !== index) return member;
+
+        const updated = { ...member, [field]: value };
+        if (field === "dateOfBirth") {
+          updated.age = calculateAge(value);
+        }
+        return updated;
+      }),
     }));
   };
 
@@ -380,16 +371,11 @@ const FamilyForm = ({
 
   const removeFamilyMember = (index) => {
     if (formData.familyMembers.length > 1) {
-      const updatedMembers = formData.familyMembers.filter(
-        (_, i) => i !== index,
-      );
-      updatedMembers.forEach((member, idx) => {
-        member.serialNo = idx + 1;
-      });
-
       setFormData((prev) => ({
         ...prev,
-        familyMembers: updatedMembers,
+        familyMembers: prev.familyMembers
+          .filter((_, i) => i !== index)
+          .map((member, idx) => ({ ...member, serialNo: idx + 1 })),
       }));
     }
   };
@@ -469,6 +455,7 @@ const FamilyForm = ({
           mobile: formData.headOfFamily.mobileNo || "",
           alternateMobile: formData.headOfFamily.officeMobileNo || "",
           email: formData.correspondenceAddress.email || "",
+          officePhone: formData.headOfFamily.officePhoneNo || "",
           emergencyContact: formData.headOfFamily.phoneNo || "",
         },
 
@@ -508,7 +495,8 @@ const FamilyForm = ({
           name: formData.formFillerName,
           signature: formData.formFillerSignature,
           date: formData.formFillerDate,
-          memberNo: formData.formSrNo,
+          // "Member No." is entered on the address card, not in this section.
+          memberNo: formData.headOfFamily.srNo || formData.formSrNo || "",
         },
 
         // Meta data
