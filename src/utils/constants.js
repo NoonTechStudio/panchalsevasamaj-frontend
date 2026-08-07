@@ -4,6 +4,7 @@ export const RELATIONS = [
   "Spouse",
   "Son",
   "Daughter",
+  "Daughter in Law",
   "Father",
   "Mother",
   "Brother",
