@@ -499,7 +499,7 @@ const handlePrint = (formData) => {
                 <td style="text-align: center;">${member.age || calculateAge(member.dateOfBirth) || ""}</td>
                 <td>${member.maritalStatus}</td>
                 <td>${member.education || "-"}</td>
-                <td>${member.occupation || member.businessActivity || "-"}</td>
+                <td>${member.businessActivity || member.occupation || "-"}</td>
                 <td>${member.bloodGroup || "-"}</td>
                 <td>${member.mobileNumber || "-"}</td>
               </tr>

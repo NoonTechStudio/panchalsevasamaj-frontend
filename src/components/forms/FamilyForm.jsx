@@ -158,7 +158,10 @@ const transformFamilyToForm = (family) => {
         headMember.aadharNumber || family.headOfFamily?.aadharNumber || "",
       panNumber: headMember.panNumber || family.headOfFamily?.panNumber || "",
       occupation:
-        headMember.occupation || family.headOfFamily?.occupation || "",
+        headMember.businessActivity ||
+        headMember.occupation ||
+        family.headOfFamily?.occupation ||
+        "",
     },
 
     correspondenceAddress: {
@@ -406,6 +409,19 @@ const FamilyForm = ({
         return;
       }
 
+      // The head's Business Activity is edited in the members table, and the
+      // family list shows headOfFamily.occupation — so read it back off the
+      // head row instead of echoing the stale value loaded with the record.
+      const headRow =
+        formData.familyMembers.find((member) => member.relation === "Self") ||
+        formData.familyMembers[0] ||
+        {};
+      const headOccupation =
+        headRow.businessActivity ||
+        headRow.occupation ||
+        formData.headOfFamily.occupation ||
+        "";
+
       // TRANSFORM DATA TO MATCH BACKEND SCHEMA - UPDATED
       const transformedData = {
         // Serial number for family - use the entered number
@@ -419,7 +435,7 @@ const FamilyForm = ({
           fullName: formData.headOfFamily.fullName,
           aadharNumber: formData.headOfFamily.aadharNumber || "",
           panNumber: formData.headOfFamily.panNumber || "",
-          occupation: formData.headOfFamily.occupation || "",
+          occupation: headOccupation,
           officeAddress: {
             street: formData.headOfFamily.officeAddress || "",
             city: formData.headOfFamily.city || "",
@@ -480,8 +496,8 @@ const FamilyForm = ({
             gender: member.gender,
             maritalStatus: member.maritalStatus,
             education: member.education,
-            occupation: member.occupation,
-            businessActivity: member.businessActivity || "",
+            occupation: member.businessActivity || member.occupation || "",
+            businessActivity: member.businessActivity || member.occupation || "",
             bloodGroup: member.bloodGroup,
             mobileNumber: member.mobileNumber,
             remarks: member.remarks,

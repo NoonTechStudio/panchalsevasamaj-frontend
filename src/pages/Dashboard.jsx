@@ -892,7 +892,7 @@ const Dashboard = () => {
                       {t('contact')}
                     </th>
                     <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      {t('cityArea')}
+                      {t('village')}
                     </th>
                     <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
                       {t('addedDate')}
@@ -938,8 +938,8 @@ const Dashboard = () => {
                         </td>
                         <td className="px-6 py-3 whitespace-nowrap">
                           <span className="px-2 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 border border-green-300">
-                            {family.correspondenceAddress?.area ||
-                              family.homeAddress?.area ||
+                            {family.correspondenceAddress?.locality ||
+                              family.homeAddress?.locality ||
                               "N/A"}
                           </span>
                         </td>

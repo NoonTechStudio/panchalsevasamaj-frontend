@@ -321,7 +321,7 @@ const FamilyDetail = ({ familyId, onClose, onEdit }) => {
                       {member.education || "-"}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-900">
-                      {member.occupation || "-"}
+                      {member.businessActivity || member.occupation || "-"}
                     </td>
                   </tr>
                 ))}
