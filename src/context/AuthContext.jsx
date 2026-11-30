@@ -37,9 +37,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (credentials) => {
     try {
-      console.log("Attempting login with:", credentials);
       const response = await authAPI.login(credentials);
-      console.log("Login response:", response.data);
 
       const { token, user } = response.data;
 
